@@ -31,3 +31,4 @@
 
 # Game layer
 - [x] Points, levels, daily streak, daily goal, combo and badges in the Modulo theme with dashboard-style panels (6 requirement tests pass; checked in preview).
+- [x] Add the rest of the example's ideas without removing anything: draggable 3D rank emblem with rank ladder, daily goal slider and pop-up switch, numbered daily path.

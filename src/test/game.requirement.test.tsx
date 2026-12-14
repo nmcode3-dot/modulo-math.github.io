@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DailyPath, GoalControl } from "@/components/GameStudio";
 import { ProblemView } from "@/components/ProblemView";
 import { currentStreak, getGame, levelOf, setGame } from "@/lib/game";
 import { submitAnswer } from "@/lib/progress";
@@ -62,5 +63,17 @@ describe("Solving problems earns points, levels and a daily streak", () => {
     expect(currentStreak(getGame())).toBe(2);
     vi.setSystemTime(new Date(2026, 0, 13, 12));
     expect(currentStreak(getGame())).toBe(0);
+  });
+
+  it("A player who sets the daily goal to 5 sees today's goal as 0 / 5 solves", () => {
+    render(<GoalControl />);
+    fireEvent.change(screen.getByLabelText("Daily goal"), { target: { value: "5" } });
+    expect(screen.getByText(/\/ 5 solves/)).toBeInTheDocument();
+  });
+
+  it("A player who solves one problem first try completes two of today's three steps with a goal of 3", () => {
+    submitAnswer("amc8-test-7", "A", "A");
+    render(<DailyPath />);
+    expect(screen.getByText("02 / 03 complete")).toBeInTheDocument();
   });
 });

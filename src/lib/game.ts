@@ -7,15 +7,21 @@ export type Game = {
   awarded: Record<string, number>;
   /** Solves per local day (YYYY-MM-DD). */
   days: Record<string, number>;
+  /** First-try solves per local day. */
+  firsts: Record<string, number>;
   combo: number;
   bestCombo: number;
+  /** Solves the player aims for each day, 1–10. */
+  goal: number;
+  /** Whether points pop up after a solve. */
+  popups: boolean;
 };
 export type Gain = { id: string; xp: number; level: number; leveledUp: boolean };
 
 const KEY = "modulo-game-v1";
 const PROGRESS_KEY = "modulo-progress-v1";
 export const DAILY_GOAL = 3;
-const EMPTY: Game = { xp: 0, awarded: {}, days: {}, combo: 0, bestCombo: 0 };
+const EMPTY: Game = { xp: 0, awarded: {}, days: {}, firsts: {}, combo: 0, bestCombo: 0, goal: DAILY_GOAL, popups: true };
 const ATTEMPT_SHARE = [1, 0.6, 0.3];
 let cache: Game | null = null;
 const listeners = new Set<() => void>();
@@ -29,8 +35,13 @@ export const pointsFor = (id: string, attempt: number) =>
 /** Total points needed to reach a level: 0, 50, 150, 300, 500… */
 export const levelStart = (level: number) => 25 * level * (level - 1);
 export const levelOf = (xp: number) => Math.floor((1 + Math.sqrt(1 + (4 * Math.max(0, xp)) / 25)) / 2);
-const RANKS: [number, string][] = [[20, "Grandmaster"], [15, "Theorist"], [10, "Olympian"], [6, "Prover"], [3, "Solver"], [1, "Counter"]];
-export const rankOf = (level: number) => RANKS.find(([min]) => level >= min)?.[1] ?? "Counter";
+/** Rank names and the level each one starts at, lowest first. */
+export const RANKS: readonly { level: number; name: string }[] = [
+  { level: 1, name: "Counter" }, { level: 3, name: "Solver" }, { level: 6, name: "Prover" },
+  { level: 10, name: "Olympian" }, { level: 15, name: "Theorist" }, { level: 20, name: "Grandmaster" },
+];
+export const rankIndex = (level: number) => Math.max(0, RANKS.filter((r) => level >= r.level).length - 1);
+export const rankOf = (level: number) => RANKS[rankIndex(level)]?.name ?? "Counter";
 
 export function levelInfo(xp: number) {
   const level = levelOf(xp);
@@ -71,7 +82,7 @@ function valid(data: unknown): data is Game {
 
 /** Rebuild points from saved progress, for people who practised before points existed or import an older file. */
 export function fromProgress(progress: unknown): Game {
-  const game: Game = { ...EMPTY, awarded: {}, days: {} };
+  const game: Game = { ...EMPTY, awarded: {}, days: {}, firsts: {} };
   if (!progress || typeof progress !== "object") return game;
   for (const [id, entry] of Object.entries(progress as Record<string, { attempts?: unknown[]; status?: string }>)) {
     if (entry?.status !== "solved" || !Array.isArray(entry.attempts)) continue;
@@ -104,6 +115,12 @@ export const getGame = read;
 export function setGame(data: unknown, progress?: unknown) {
   write(valid(data) ? { ...EMPTY, ...data } : fromProgress(progress));
 }
+export function setDailyGoal(goal: number) {
+  write({ ...read(), goal: Math.min(10, Math.max(1, Math.round(goal) || DAILY_GOAL)) });
+}
+export function setPopups(popups: boolean) {
+  write({ ...read(), popups });
+}
 export function useGame(): Game {
   return useSyncExternalStore(
     (l) => { listeners.add(l); return () => listeners.delete(l); },
@@ -130,9 +147,11 @@ export function recordResult(id: string, attempt: number): Gain {
   const combo = !fresh ? game.combo : attempt === 1 ? game.combo + 1 : 0;
   const today = dayKey();
   const next: Game = {
+    ...game,
     xp: game.xp + xp,
     awarded: { ...game.awarded, [id]: paid + xp },
     days: fresh ? { ...game.days, [today]: (game.days[today] ?? 0) + 1 } : game.days,
+    firsts: fresh && attempt === 1 ? { ...game.firsts, [today]: (game.firsts[today] ?? 0) + 1 } : game.firsts,
     combo,
     bestCombo: Math.max(game.bestCombo, combo),
   };

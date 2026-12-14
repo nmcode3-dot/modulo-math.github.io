@@ -187,6 +187,19 @@
   .hud-readouts { @apply grid grid-cols-3 gap-3; }
   .hud-readouts > div { @apply border-r pr-3 last:border-r-0; }
   .hud-readouts strong { @apply block font-display text-3xl font-normal leading-none tabular-nums; }
+  .studio { @apply grid overflow-hidden rounded-xl border bg-card md:grid-cols-[minmax(0,1fr)_250px]; }
+  .studio-view { @apply relative h-80 min-w-0 md:h-auto touch-none select-none; background: radial-gradient(ellipse at 48% 45%, var(--accent) 0%, var(--card) 72%); }
+  .studio-view > svg { @apply absolute inset-0 size-full cursor-grab active:cursor-grabbing; }
+  .studio-side { @apply flex flex-col border-t p-4 md:border-l md:border-t-0; }
+  .rank-row { @apply flex w-full items-center gap-3 rounded-md border border-transparent border-b-border px-2 py-2.5 text-left transition-colors hover:bg-accent; }
+  .rank-row[aria-pressed="true"] { @apply border-primary bg-accent; }
+  .rank-row strong { @apply block text-sm font-medium; }
+  .icon-btn { @apply inline-flex size-8 items-center justify-center rounded-md border bg-card text-muted-foreground transition-colors hover:text-foreground; }
+  .icon-btn[aria-pressed="true"] { @apply border-primary text-primary; }
+  .path-grid { @apply grid gap-3 md:grid-cols-3; }
+  .path-card { @apply flex flex-col gap-2 rounded-lg border bg-card p-5; }
+  .path-card[data-done="true"] { @apply border-success bg-success-soft; }
+  .path-card h3 { @apply font-display text-2xl leading-tight; }
   .badge-grid { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
   .badge-card { @apply flex flex-col gap-2 rounded-lg border bg-card p-4; }
   .badge-card[data-earned="true"] { @apply border-primary bg-accent; }

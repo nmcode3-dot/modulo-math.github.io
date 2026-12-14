@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CONTESTS, PROBLEMS, TOPICS, type Problem } from "@/lib/problems";
 import { badgesFor } from "@/lib/badges";
-import { bestStreak, currentStreak, DAILY_GOAL, dayKey, levelInfo, useGame } from "@/lib/game";
+import { DailyPath, GoalControl, RankStudio } from "@/components/GameStudio";
+import { bestStreak, currentStreak, levelInfo, useGame } from "@/lib/game";
 import { exportProgress, importProgress, resetProblem, useProgress, type ProgressMap } from "@/lib/progress";
 
 export const Route = createFileRoute("/progress")({
@@ -63,7 +64,11 @@ function ProgressPage() {
         </div>
       </div>
 
+      <RankStudio />
+
       <PlayerBoard />
+
+      <DailyPath />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Problems solved" value={`${s.solved}`} sub={`of ${s.total}`} />
@@ -85,7 +90,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
 function PlayerBoard() {
   const game = useGame();
   const info = levelInfo(game.xp);
-  const today = game.days[dayKey()] ?? 0;
   return (
     <section className="hud-board" aria-label="Level and streak">
       <div className="hud-board-main">
@@ -106,11 +110,7 @@ function PlayerBoard() {
         </div>
       </div>
       <div className="hud-board-side">
-        <div>
-          <p className="hud-label">Today&apos;s goal</p>
-          <p className="hud-value mt-2">{Math.min(today, DAILY_GOAL)}<small> / {DAILY_GOAL} solves</small></p>
-          <div className="hud-bar mt-3"><span style={{ width: `${Math.min(100, (today / DAILY_GOAL) * 100)}%` }} /></div>
-        </div>
+        <GoalControl />
         <dl className="space-y-2 border-t pt-4 text-sm">
           <div className="flex justify-between"><dt className="text-muted-foreground">Best streak</dt><dd className="tabular-nums">{bestStreak(game)} {bestStreak(game) === 1 ? "day" : "days"}</dd></div>
           <div className="flex justify-between"><dt className="text-muted-foreground">Best combo</dt><dd className="tabular-nums">{game.bestCombo}</dd></div>
