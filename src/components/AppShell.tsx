@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, BookOpen, Moon, Sun, Tags } from "lucide-react";
+import { BarChart3, BookOpen, Moon, Sun, Swords, Tags } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Sidebar,
@@ -20,6 +20,7 @@ import { GainToasts, PlayerChip, PlayerHud } from "@/components/PlayerHud";
 const NAV = [
   { to: "/", label: "Topic Drills", icon: Tags },
   { to: "/contests", label: "Contest Practice", icon: BookOpen },
+  { to: "/ranked", label: "Ranked", icon: Swords },
   { to: "/progress", label: "My Progress", icon: BarChart3 },
 ] as const;
 

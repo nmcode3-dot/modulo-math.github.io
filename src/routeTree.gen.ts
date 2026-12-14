@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ContestsRouteImport } from './routes/contests'
 import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as RankedRouteImport } from './routes/ranked'
 import { Route as ProblemIdRouteImport } from './routes/problem.$id'
 import { Route as TopicsIndexRouteImport } from './routes/topics.index'
 import { Route as TopicsSlugRouteImport } from './routes/topics.$slug'
@@ -29,6 +30,11 @@ const ContestsRoute = ContestsRouteImport.update({
 const ProgressRoute = ProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RankedRoute = RankedRouteImport.update({
+  id: '/ranked',
+  path: '/ranked',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProblemIdRoute = ProblemIdRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contests': typeof ContestsRoute
   '/progress': typeof ProgressRoute
+  '/ranked': typeof RankedRoute
   '/problem/$id': typeof ProblemIdRoute
   '/topics/$slug': typeof TopicsSlugRoute
   '/topics/': typeof TopicsIndexRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contests': typeof ContestsRoute
   '/progress': typeof ProgressRoute
+  '/ranked': typeof RankedRoute
   '/problem/$id': typeof ProblemIdRoute
   '/topics/$slug': typeof TopicsSlugRoute
   '/topics': typeof TopicsIndexRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/contests': typeof ContestsRoute
   '/progress': typeof ProgressRoute
+  '/ranked': typeof RankedRoute
   '/problem/$id': typeof ProblemIdRoute
   '/topics/$slug': typeof TopicsSlugRoute
   '/topics/': typeof TopicsIndexRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/contests'
     | '/progress'
+    | '/ranked'
     | '/problem/$id'
     | '/topics/$slug'
     | '/topics/'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/contests'
     | '/progress'
+    | '/ranked'
     | '/problem/$id'
     | '/topics/$slug'
     | '/topics'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/contests'
     | '/progress'
+    | '/ranked'
     | '/problem/$id'
     | '/topics/$slug'
     | '/topics/'
@@ -103,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ContestsRoute: typeof ContestsRoute
   ProgressRoute: typeof ProgressRoute
+  RankedRoute: typeof RankedRoute
   ProblemIdRoute: typeof ProblemIdRoute
   TopicsSlugRoute: typeof TopicsSlugRoute
   TopicsIndexRoute: typeof TopicsIndexRoute
@@ -129,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/progress'
       fullPath: '/progress'
       preLoaderRoute: typeof ProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ranked': {
+      id: '/ranked'
+      path: '/ranked'
+      fullPath: '/ranked'
+      preLoaderRoute: typeof RankedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/problem/$id': {
@@ -159,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ContestsRoute: ContestsRoute,
   ProgressRoute: ProgressRoute,
+  RankedRoute: RankedRoute,
   ProblemIdRoute: ProblemIdRoute,
   TopicsSlugRoute: TopicsSlugRoute,
   TopicsIndexRoute: TopicsIndexRoute,

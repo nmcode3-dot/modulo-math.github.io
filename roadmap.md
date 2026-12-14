@@ -32,3 +32,7 @@
 # Game layer
 - [x] Points, levels, daily streak, daily goal, combo and badges in the Modulo theme with dashboard-style panels (6 requirement tests pass; checked in preview).
 - [x] Add the rest of the example's ideas without removing anything: draggable 3D rank emblem with rank ladder, daily goal slider and pop-up switch, numbered daily path.
+
+# Ranked mode
+- [x] Timed ranked matches with a rating and tiers (Ranked page, sidebar entry).
+- [x] Online leaderboard against other players: Lovable Cloud on, Google and Lovable sign-in, ratings saved online, leaderboard on the Ranked page. Access rules tested; a real sign-in was not exercised. Ratings are computed in the browser, so they are not cheat-proof.

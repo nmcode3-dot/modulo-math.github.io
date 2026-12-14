@@ -200,6 +200,13 @@
   .path-card { @apply flex flex-col gap-2 rounded-lg border bg-card p-5; }
   .path-card[data-done="true"] { @apply border-success bg-success-soft; }
   .path-card h3 { @apply font-display text-2xl leading-tight; }
+  .choice-picked { @apply border-primary bg-accent; box-shadow: inset 0 0 0 1px var(--primary); }
+  .match-bar { @apply sticky top-0 z-10 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 rounded-lg border bg-card p-4; }
+  .match-clock { @apply mt-1 font-mono text-4xl font-medium tabular-nums leading-none; }
+  .match-dot { @apply inline-flex size-8 items-center justify-center rounded-md border bg-card font-mono text-xs text-muted-foreground transition-colors hover:border-primary; }
+  .match-dot[data-answered="true"] { @apply bg-accent text-foreground; }
+  .match-dot[aria-current="step"] { @apply border-primary text-primary; }
+  .board-row[data-me="true"] { @apply bg-accent font-medium; }
   .badge-grid { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
   .badge-card { @apply flex flex-col gap-2 rounded-lg border bg-card p-4; }
   .badge-card[data-earned="true"] { @apply border-primary bg-accent; }
@@ -263,3 +270,8 @@
 @media (prefers-reduced-motion: reduce) {
   .topic-workspace * { scroll-behavior: auto; transition: none; }
 }
+
+/* Google's branding rules fix these colors; they are not theme tokens. */
+.google-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: var(--radius); border: 1px solid #747775; background: #ffffff; color: #1f1f1f; font-size: 14px; line-height: 20px; font-weight: 500; }
+.dark .google-btn { border-color: #8e918f; background: #131314; color: #e3e3e3; }
+.google-btn:disabled { opacity: 0.6; cursor: not-allowed; }
