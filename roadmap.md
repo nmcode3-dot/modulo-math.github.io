@@ -28,3 +28,6 @@
 # Solution diagrams
 - [x] Save Random Math solution diagrams as project assets and preserve their position in worked solutions.
 - [x] Verify diagrams render after completion and restart all-contest missing-solution downloads. Verified AMC 10B 2007 #18 with a loaded 500×489 diagram; 13 safeguard tests passed. Full download completion remains subject to source availability and workspace lifetime.
+
+# Game layer
+- [x] Points, levels, daily streak, daily goal, combo and badges in the Modulo theme with dashboard-style panels (6 requirement tests pass; checked in preview).

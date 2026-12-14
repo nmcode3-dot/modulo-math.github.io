@@ -15,6 +15,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
+import { GainToasts, PlayerChip, PlayerHud } from "@/components/PlayerHud";
 
 const NAV = [
   { to: "/", label: "Topic Drills", icon: Tags },
@@ -58,6 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         : pathname === to || pathname.startsWith(`${to}/`);
   return (
     <SidebarProvider>
+      <GainToasts />
       <Sidebar>
         <SidebarHeader className="px-4 py-5">
           <Link to="/" className="font-display text-3xl tracking-tight">
@@ -83,6 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
+          <PlayerHud />
           <ThemeToggle />
         </SidebarFooter>
       </Sidebar>
@@ -90,6 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="flex h-12 items-center border-b px-3 md:hidden">
           <SidebarTrigger />
           <span className="ml-2 font-display text-xl">Modulo</span>
+          <PlayerChip />
         </header>
         <main className={`mx-auto w-full min-w-0 flex-1 px-4 py-8 md:px-8 ${topicWorkspace ? "max-w-7xl" : "max-w-3xl"}`}>{children}</main>
         <footer className="border-t px-4 py-6 text-center text-xs text-muted-foreground">

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Latex } from "./Latex";
 import { isAime, label, type Problem } from "@/lib/problems";
+import { useGame } from "@/lib/game";
 import { MAX_ATTEMPTS, resetProblem, submitAnswer, useProgress } from "@/lib/progress";
 
 const LETTERS = ["A", "B", "C", "D", "E"];
@@ -13,6 +14,7 @@ export function ProblemView({ problem }: { problem: Problem }) {
   const entry = progress[problem.id];
   const used = entry?.attempts.length ?? 0;
   const done = entry?.status === "solved" || entry?.status === "failed";
+  const earned = useGame().awarded[problem.id] ?? 0;
   const [value, setValue] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -103,6 +105,7 @@ export function ProblemView({ problem }: { problem: Problem }) {
             {entry.status === "solved"
               ? `Correct on attempt ${entry.attempts.length}!`
               : "Out of attempts."}
+            {entry.status === "solved" && earned > 0 && <span className="xp-chip ml-3">+{earned} XP</span>}
           </p>
           <p className="mt-1">
             Correct answer:{" "}

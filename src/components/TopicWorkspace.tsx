@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Latex } from "@/components/Latex";
 import { byDifficulty, CONTESTS, isAime, PROBLEMS, slugify, TOPICS, type Problem } from "@/lib/problems";
+import { getGame } from "@/lib/game";
 import { MAX_ATTEMPTS, resetProblem, submitAnswer, useProgress } from "@/lib/progress";
 import { addQuestion, emptyConversation, loadConversation, normalizedAnswer, saveConversation, tileLabel, type TopicConversation } from "@/lib/topic-chat";
 
@@ -86,9 +87,11 @@ export function TopicWorkspace({ topic }: { topic: string }) {
       input.current?.focus();
       return;
     }
+    const paid = getGame().awarded[active.problem.id] ?? 0;
     const result = submitAnswer(active.problem.id, given, active.problem.answer);
+    const gained = (getGame().awarded[active.problem.id] ?? 0) - paid;
     const left = MAX_ATTEMPTS - result.attempts.length;
-    const feedback = result.status === "solved" ? `Correct on attempt ${result.attempts.length}!` : result.status === "failed" ? "Out of attempts." : `Incorrect, ${left} attempt${left === 1 ? "" : "s"} left.`;
+    const feedback = result.status === "solved" ? `Correct on attempt ${result.attempts.length}!${gained > 0 ? ` +${gained} XP` : ""}` : result.status === "failed" ? "Out of attempts." : `Incorrect, ${left} attempt${left === 1 ? "" : "s"} left.`;
     commit({ ...conversation, questions: conversation.questions.map(q => q.id === active.id ? { ...q, replies: [...q.replies, { answer: given, feedback, status: result.status }] } : q) });
     setAnswer("");
     setError("");

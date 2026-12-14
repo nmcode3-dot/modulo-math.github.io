@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { getGame, recordResult, setGame } from "@/lib/game";
 
 export type Entry = { attempts: string[]; status: "in-progress" | "solved" | "failed" };
 export type ProgressMap = Record<string, Entry>;
@@ -44,6 +45,7 @@ export function submitAnswer(id: string, given: string, correct: string): Entry 
   const status = ok ? "solved" : attempts.length >= MAX_ATTEMPTS ? "failed" : "in-progress";
   const entry: Entry = { attempts, status };
   write({ ...all, [id]: entry });
+  if (status !== "in-progress") recordResult(id, ok ? attempts.length : 0);
   return entry;
 }
 
@@ -53,6 +55,7 @@ export function giveUp(id: string): Entry {
   if (cur.status !== "in-progress") return cur;
   const entry: Entry = { attempts: cur.attempts, status: "failed" };
   write({ ...all, [id]: entry });
+  recordResult(id, 0);
   return entry;
 }
 
@@ -64,7 +67,7 @@ export function resetProblem(id: string) {
 const normalize = (s: string) => (/^\d+$/.test(s.trim()) ? String(parseInt(s, 10)) : s.trim().toUpperCase());
 
 export function exportProgress() {
-  const blob = new Blob([JSON.stringify({ app: "modulo", version: 1, progress: read() }, null, 2)], {
+  const blob = new Blob([JSON.stringify({ app: "modulo", version: 1, progress: read(), game: getGame() }, null, 2)], {
     type: "application/json",
   });
   const a = document.createElement("a");
@@ -79,4 +82,5 @@ export async function importProgress(file: File) {
   const progress = data?.progress ?? data;
   if (typeof progress !== "object" || Array.isArray(progress)) throw new Error("Invalid file");
   write(progress as ProgressMap);
+  setGame(data?.game, progress);
 }

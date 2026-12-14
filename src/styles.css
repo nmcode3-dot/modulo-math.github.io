@@ -63,6 +63,7 @@
 @theme inline {
   --font-display: "Instrument Serif", Georgia, serif;
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-danger-soft: var(--danger-soft);
@@ -167,6 +168,29 @@
   .status-solved { @apply bg-success-soft text-success; }
   .status-failed { @apply bg-danger-soft text-destructive; }
   .status-progress { @apply bg-accent text-accent-foreground; }
+
+  /* Game layer: instrument-style readouts in the Modulo palette. */
+  .hud-label { @apply inline-flex items-center gap-1.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-foreground; }
+  .hud-dot { @apply inline-block size-1.5 rounded-full bg-primary; box-shadow: 0 0 8px color-mix(in oklab, var(--primary) 60%, transparent); }
+  .hud-value { @apply font-display text-2xl leading-none tabular-nums; }
+  .hud-value small { @apply font-mono text-[0.625rem] tracking-wider text-muted-foreground; }
+  .hud-bar { @apply h-1.5 overflow-hidden rounded-full bg-muted; }
+  .hud-bar > span { @apply block h-full rounded-full bg-primary transition-[width] duration-500; }
+  .hud-panel { @apply flex flex-col gap-2.5 rounded-lg border bg-card p-3 transition-colors hover:border-primary; }
+  .hud-split { @apply flex justify-between gap-2 border-t pt-2.5 font-mono text-[0.625rem] uppercase tracking-wider text-muted-foreground; }
+  .hud-split > span, .hud-chip > span { @apply inline-flex items-center gap-1; }
+  .hud-chip { @apply inline-flex items-center gap-3 rounded-md border bg-card px-2.5 py-1 font-mono text-[0.6875rem] tracking-wider; }
+  .xp-chip { @apply inline-flex items-center rounded-md border border-current px-2 py-0.5 align-middle font-mono text-xs font-medium tracking-wider; }
+  .hud-board { @apply grid overflow-hidden rounded-xl border bg-card md:grid-cols-[minmax(0,1fr)_260px]; }
+  .hud-board-main { @apply space-y-5 p-6; }
+  .hud-board-side { @apply space-y-4 border-t bg-secondary/50 p-6 md:border-l md:border-t-0; }
+  .hud-readouts { @apply grid grid-cols-3 gap-3; }
+  .hud-readouts > div { @apply border-r pr-3 last:border-r-0; }
+  .hud-readouts strong { @apply block font-display text-3xl font-normal leading-none tabular-nums; }
+  .badge-grid { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
+  .badge-card { @apply flex flex-col gap-2 rounded-lg border bg-card p-4; }
+  .badge-card[data-earned="true"] { @apply border-primary bg-accent; }
+  .badge-card[data-earned="false"] h3 { @apply text-muted-foreground; }
 }
 
 /* KaTeX css is unlayered, so this override must be unlayered too: let prose

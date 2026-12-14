@@ -1,9 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { Download, Shuffle, Upload } from "lucide-react";
+import { Check, Download, Lock, Shuffle, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CONTESTS, PROBLEMS, TOPICS, type Problem } from "@/lib/problems";
+import { badgesFor } from "@/lib/badges";
+import { bestStreak, currentStreak, DAILY_GOAL, dayKey, levelInfo, useGame } from "@/lib/game";
 import { exportProgress, importProgress, resetProblem, useProgress, type ProgressMap } from "@/lib/progress";
 
 export const Route = createFileRoute("/progress")({
@@ -61,6 +63,8 @@ function ProgressPage() {
         </div>
       </div>
 
+      <PlayerBoard />
+
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Problems solved" value={`${s.solved}`} sub={`of ${s.total}`} />
         <Stat label="Accuracy" value={pct(s.solved, s.done)} sub={`${s.done} completed`} />
@@ -69,8 +73,84 @@ function ProgressPage() {
 
       <Breakdown title="By contest" rows={CONTESTS.map((c) => [c, stats(PROBLEMS.filter((p) => p.contest === c), pr)])} />
 
+      <Badges />
+
       <RetrySection failed={failed} />
     </div>
+  );
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+function PlayerBoard() {
+  const game = useGame();
+  const info = levelInfo(game.xp);
+  const today = game.days[dayKey()] ?? 0;
+  return (
+    <section className="hud-board" aria-label="Level and streak">
+      <div className="hud-board-main">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="hud-label"><span className="hud-dot" /> Level {pad(info.level)}</p>
+            <p className="mt-2 font-display text-5xl leading-none">{info.rank}</p>
+          </div>
+          <p className="hud-label">{info.span - info.into} XP to level {pad(info.level + 1)}</p>
+        </div>
+        <div className="hud-bar h-2" role="progressbar" aria-valuemin={0} aria-valuemax={info.span} aria-valuenow={info.into} aria-label="Points toward next level">
+          <span style={{ width: `${info.percent}%` }} />
+        </div>
+        <div className="hud-readouts">
+          <div><strong>{game.xp}</strong><span className="hud-label mt-1.5">Total XP</span></div>
+          <div><strong>{currentStreak(game)}</strong><span className="hud-label mt-1.5">Day streak</span></div>
+          <div><strong>{game.combo}</strong><span className="hud-label mt-1.5">First-try combo</span></div>
+        </div>
+      </div>
+      <div className="hud-board-side">
+        <div>
+          <p className="hud-label">Today&apos;s goal</p>
+          <p className="hud-value mt-2">{Math.min(today, DAILY_GOAL)}<small> / {DAILY_GOAL} solves</small></p>
+          <div className="hud-bar mt-3"><span style={{ width: `${Math.min(100, (today / DAILY_GOAL) * 100)}%` }} /></div>
+        </div>
+        <dl className="space-y-2 border-t pt-4 text-sm">
+          <div className="flex justify-between"><dt className="text-muted-foreground">Best streak</dt><dd className="tabular-nums">{bestStreak(game)} {bestStreak(game) === 1 ? "day" : "days"}</dd></div>
+          <div className="flex justify-between"><dt className="text-muted-foreground">Best combo</dt><dd className="tabular-nums">{game.bestCombo}</dd></div>
+        </dl>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          AMC 8 pays 10 XP, AMC 10 pays 15, AMC 12 pays 20 and AIME pays 25. A second try earns 60%, a third 30%.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function Badges() {
+  const badges = badgesFor(useGame());
+  const earned = badges.filter((b) => b.earned).length;
+  return (
+    <section className="space-y-3">
+      <div className="flex items-end justify-between gap-3">
+        <h2 className="font-display text-2xl">Badges</h2>
+        <span className="hud-label">{pad(earned)} / {pad(badges.length)} earned</span>
+      </div>
+      <div className="badge-grid">
+        {badges.map((b, i) => (
+          <div key={b.id} className="badge-card" data-earned={b.earned}>
+            <div className="flex items-center justify-between">
+              <span className={`hud-label ${b.earned ? "text-primary" : ""}`}>{pad(i + 1)} / {b.earned ? "Earned" : "Locked"}</span>
+              {b.earned ? <Check className="size-4 text-primary" /> : <Lock className="size-3.5 text-muted-foreground" />}
+            </div>
+            <h3 className="font-medium">{b.name}</h3>
+            <p className="text-xs text-muted-foreground">{b.hint}</p>
+            {!b.earned && (
+              <div className="mt-auto flex items-center gap-2">
+                <div className="hud-bar flex-1"><span style={{ width: `${(b.have / b.need) * 100}%` }} /></div>
+                <span className="hud-label">{b.have}/{b.need}</span>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
